@@ -242,11 +242,41 @@ export function optimizePackFiles(
     logger?: OptimizeLogger,
     fallbackManifest?: Uint8Array
 ): FileMap {
+    const exclude = new Set(options.exclude);
+
+    if (!options.brarchive) {
+        const output: FileMap = {};
+        let minifiedCount = 0;
+        let totalCount = 0;
+
+        for (const name of Object.keys(files).sort()) {
+            const data = files[name]!;
+            const top = name.split("/")[0]!;
+            totalCount++;
+
+            if (top === BRARCHIVE_DIR || exclude.has(top) || !options.minifyJson) {
+                output[name] = data;
+                continue;
+            }
+
+            const next = minifyJson(name, data, logger);
+            if (next !== data) minifiedCount++;
+            output[name] = next;
+        }
+
+        logger?.pack(
+            options.minifyJson
+                ? `optimized without archives (${minifiedCount} JSON file${minifiedCount === 1 ? "" : "s"} minified, ${totalCount} kept loose)`
+                : `optimized without archives (minifyJson disabled, ${totalCount} kept loose)`
+        );
+
+        return sortedFiles(output);
+    }
+
     const manifestSource = files["manifest.json"] ?? fallbackManifest;
     const manifest = readManifestBytes(manifestSource);
     warnIfEngineTooOld(manifest, options, logger);
 
-    const exclude = new Set(options.exclude);
     const keepLoose =
         options.keepLoose === false
             ? new Set<string>()

@@ -320,6 +320,16 @@ export type PackOptimizeOptions = {
     minifyJson?: boolean;
 
     /**
+     * Bundle files into `__brarchive/` archives and write `header.pack_optimization_version`
+     * into the packaged manifest. Default: `true`.
+     *
+     * Set to `false` to minify loose JSON files in place without creating `__brarchive/`,
+     * without adding `header.pack_optimization_version`, and without emitting the
+     * `min_engine_version` archive warning.
+     */
+    brarchive?: boolean;
+
+    /**
      * Value written to `header.pack_optimization_version` in the packaged manifest —
      * this field is what makes the engine read content from `__brarchive/`.
      *
@@ -343,6 +353,7 @@ export type PackOptimizeResolved = {
     keepLoose: string[] | false;
     exclude: string[];
     minifyJson: boolean;
+    brarchive: boolean;
     packOptimizationVersion: string;
     allowUnsupportedTarget: boolean;
 };

@@ -879,6 +879,7 @@ describe("pack.optimize 与 copy.optimize", () => {
             keepLoose: [],
             exclude: [],
             minifyJson: true,
+            brarchive: true,
             packOptimizationVersion: "0.1.0",
             allowUnsupportedTarget: false,
         });
@@ -894,6 +895,7 @@ describe("pack.optimize 与 copy.optimize", () => {
                     keepLoose: ["entities"],
                     exclude: ["./blocks", "items\\"],
                     minifyJson: false,
+                    brarchive: false,
                     packOptimizationVersion: "0.2.0",
                     allowUnsupportedTarget: true,
                 },
@@ -904,6 +906,7 @@ describe("pack.optimize 与 copy.optimize", () => {
             keepLoose: ["entities"],
             exclude: ["blocks", "items"],
             minifyJson: false,
+            brarchive: false,
             packOptimizationVersion: "0.2.0",
             allowUnsupportedTarget: true,
         });

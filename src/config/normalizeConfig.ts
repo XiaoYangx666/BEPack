@@ -328,6 +328,7 @@ function normalizePackOptimize(
                 : (options.keepLoose ?? []).map(normalizeOptimizeExclude),
         exclude: (options.exclude ?? []).map(normalizeOptimizeExclude),
         minifyJson: options.minifyJson ?? PACK_OPTIMIZE_DEFAULTS.minifyJson,
+        brarchive: options.brarchive ?? PACK_OPTIMIZE_DEFAULTS.brarchive,
         packOptimizationVersion: version ?? PACK_OPTIMIZE_DEFAULTS.packOptimizationVersion,
         allowUnsupportedTarget:
             options.allowUnsupportedTarget ?? PACK_OPTIMIZE_DEFAULTS.allowUnsupportedTarget,

@@ -403,3 +403,84 @@ describe("optimizePackFiles pack_optimization_version", () => {
         ).toThrow(/not valid JSON/);
     });
 });
+
+describe("optimizePackFiles brarchive: false", () => {
+    it("minifies loose JSON without creating __brarchive or adding pack_optimization_version", () => {
+        const warnings: string[] = [];
+        const messages: string[] = [];
+        const output = optimizePackFiles(
+            files({
+                "manifest.json": manifest([1, 21, 0]),
+                "entities/zombie.json": '{\n  "minecraft:entity": { "a": 1 }\n}',
+                "loot_tables/chests/x.json": '{ "pools" : [] }',
+                "texts/en_US.lang": "  pack.name=Test  ",
+                "pack_icon.png": new Uint8Array([1, 2, 3]),
+            }),
+            options({ brarchive: false }),
+            { pack: (message) => messages.push(message), warn: (message) => warnings.push(message) }
+        );
+
+        expect(Object.keys(output).sort()).toEqual([
+            "entities/zombie.json",
+            "loot_tables/chests/x.json",
+            "manifest.json",
+            "pack_icon.png",
+            "texts/en_US.lang",
+        ]);
+        expect(warnings).toEqual([]);
+        const packagedManifest = JSON.parse(decoder.decode(output["manifest.json"]!));
+        expect(packagedManifest.header.pack_optimization_version).toBeUndefined();
+        expect(decoder.decode(output["entities/zombie.json"]!)).toBe(
+            '{"minecraft:entity":{"a":1}}'
+        );
+        expect(decoder.decode(output["loot_tables/chests/x.json"]!)).toBe('{"pools":[]}');
+        expect(decoder.decode(output["texts/en_US.lang"]!)).toBe("  pack.name=Test  ");
+        expect(messages[0]).toMatch(/without archives/);
+    });
+
+    it("leaves JSON files untouched when both brarchive and minifyJson are false", () => {
+        const rawManifest = '{\n  "format_version": 2,\n  "header": { "min_engine_version": [1, 21, 0] }\n}';
+        const rawEntity = '{\n  "a" : 1\n}';
+        const warnings: string[] = [];
+        const output = optimizePackFiles(
+            files({
+                "manifest.json": rawManifest,
+                "entities/a.json": rawEntity,
+            }),
+            options({ brarchive: false, minifyJson: false }),
+            { pack: () => {}, warn: (message) => warnings.push(message) }
+        );
+
+        expect(Object.keys(output).sort()).toEqual(["entities/a.json", "manifest.json"]);
+        expect(decoder.decode(output["manifest.json"]!)).toBe(rawManifest);
+        expect(decoder.decode(output["entities/a.json"]!)).toBe(rawEntity);
+        expect(warnings).toEqual([]);
+    });
+
+    it("skips excluded folders and existing __brarchive content", () => {
+        const rawExcluded = '{ "keep" : true }';
+        const existing = new Uint8Array([9, 8, 7]);
+        const output = optimizePackFiles(
+            files({
+                "manifest.json": manifest([1, 21, 0]),
+                "blocks/a.json": rawExcluded,
+                "entities/b.json": '{ "ok" : true }',
+                "__brarchive/old.brarchive": existing,
+            }),
+            options({ brarchive: false, exclude: ["blocks"] })
+        );
+
+        expect(decoder.decode(output["blocks/a.json"]!)).toBe(rawExcluded);
+        expect(decoder.decode(output["entities/b.json"]!)).toBe('{"ok":true}');
+        expect(output["__brarchive/old.brarchive"]).toBe(existing);
+    });
+
+    it("does not throw when manifest.json is absent", () => {
+        const output = optimizePackFiles(
+            files({ "entities/a.json": '{ "a" : 1 }' }),
+            options({ brarchive: false })
+        );
+        expect(decoder.decode(output["entities/a.json"]!)).toBe('{"a":1}');
+        expect(output["manifest.json"]).toBeUndefined();
+    });
+});

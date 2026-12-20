@@ -274,6 +274,8 @@ type UserConfig = {
             exclude?: string[];
             /** 是否压缩 JSON 条目。默认 true。 */
             minifyJson?: boolean;
+            /** 是否打包为 __brarchive 归档并写入 header.pack_optimization_version。默认 true；设 false 仅对散文件压缩 JSON。 */
+            brarchive?: boolean;
             /** 产物 manifest 里 header.pack_optimization_version 的取值。默认 "0.1.0"。 */
             packOptimizationVersion?: string;
             /** 关闭 min_engine_version < 1.26.40 时的兼容性警告。默认 false（会警告但照常输出）。 */
@@ -1251,6 +1253,7 @@ __brarchive/entities/sub.brarchive   # 每个目录一个归档，镜像目录�
 | `exclude: ["blocks"]` | 这些目录完全不归档，只留散文件 |
 | `keepLooseFiles: true` | 归档 + 完整散文件都写（体积最大，兼容 1.26.40 之前的旧客户端） |
 | `minifyJson: false` | 不压缩 JSON 条目（排查问题用） |
+| `brarchive: false` | 不生成 `__brarchive/` 也不写入 `header.pack_optimization_version`，仅对散文件执行 JSON 压缩（且不发 `min_engine_version` 归档警告） |
 | `packOptimizationVersion: "0.2.0"` | 改用其它优化版本号 |
 
 **实机验证（1.26.40 客户端，内置 `@minecraft/server` 探针脚本）**：

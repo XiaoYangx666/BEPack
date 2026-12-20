@@ -67,6 +67,7 @@ export const PACK_OPTIMIZE_DEFAULTS: PackOptimizeResolved = {
     keepLoose: [],
     exclude: [],
     minifyJson: true,
+    brarchive: true,
     packOptimizationVersion: "0.1.0",
     allowUnsupportedTarget: false,
 };
