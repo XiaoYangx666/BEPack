@@ -1,6 +1,6 @@
 {
     "name": "@bepack/addon",
-    "version": "0.1.0-beta.10",
+    "version": "0.1.0-beta.11",
     "description": "Isomorphic .mcaddon/.mcpack archive and manifest utilities for Minecraft Bedrock add-on generators.",
     "keywords": [
         "minecraft",
