@@ -176,6 +176,47 @@ function warnIfEngineTooOld(
 }
 
 /**
+ * Remove insignificant whitespace from JSON text without re-serializing it.
+ *
+ * `JSON.stringify(JSON.parse(text))` rewrites number literals (`0.0` -> `0`), and
+ * Minecraft validates some numeric fields by their literal type (entity float
+ * properties reject `"default": 0`). Keeping the original tokens preserves those
+ * literals while still producing compact, valid JSON.
+ */
+function stripJsonWhitespace(text: string): string {
+    let result = "";
+    let inString = false;
+    let escaped = false;
+
+    for (let index = 0; index < text.length; index++) {
+        const char = text[index]!;
+        if (inString) {
+            result += char;
+            if (escaped) {
+                escaped = false;
+            } else if (char === "\\") {
+                escaped = true;
+            } else if (char === '"') {
+                inString = false;
+            }
+            continue;
+        }
+
+        if (char === '"') {
+            inString = true;
+            result += char;
+            continue;
+        }
+        if (char === " " || char === "\t" || char === "\r" || char === "\n") {
+            continue;
+        }
+        result += char;
+    }
+
+    return result;
+}
+
+/**
  * Minify one archive entry, or return it untouched.
  *
  * Anything that is not a `.json` entry, or that cannot be decoded and parsed as JSON, is
@@ -186,8 +227,9 @@ function warnIfEngineTooOld(
 function minifyJson(entryName: string, data: Uint8Array, logger?: OptimizeLogger): Uint8Array {
     if (!entryName.toLowerCase().endsWith(".json")) return data;
     try {
-        const parsed: unknown = JSON.parse(stripBom(decodeText(data)));
-        return textEncoder.encode(JSON.stringify(parsed));
+        const text = stripBom(decodeText(data));
+        JSON.parse(text);
+        return textEncoder.encode(stripJsonWhitespace(text));
     } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
         const encoding = hasUtf16Bom(data) ? " (UTF-16)" : "";

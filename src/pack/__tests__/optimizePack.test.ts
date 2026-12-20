@@ -216,6 +216,35 @@ describe("optimizePackFiles", () => {
         );
     });
 
+    it("preserves number literals such as floats when minifying JSON", () => {
+        const source =
+            '{ "minecraft:entity": { "description": { "identifier": "rm:deck" }, ' +
+            '"properties": { "rm:playhead": { "type": "float", "range": [0.0, 1.0], ' +
+            '"default": 0.0, "min": -2.5, "max": 1e-3, "whole": 2, "zero": 0.0 } } } }';
+        const output = optimizePackFiles(
+            files({ "manifest.json": manifest(), "entities/deck.json": source }),
+            options()
+        );
+
+        expect(entryText(output, "__brarchive/entities.brarchive", "deck.json")).toBe(
+            '{"minecraft:entity":{"description":{"identifier":"rm:deck"},' +
+                '"properties":{"rm:playhead":{"type":"float","range":[0.0,1.0],' +
+                '"default":0.0,"min":-2.5,"max":1e-3,"whole":2,"zero":0.0}}}}'
+        );
+    });
+
+    it("keeps strings intact while stripping JSON whitespace", () => {
+        const source = '{ "text" : "  keep \\"spaces\\" and\\nnewlines  " , "n" : -0.0 }';
+        const output = optimizePackFiles(
+            files({ "manifest.json": manifest(), "entities/text.json": source }),
+            options()
+        );
+
+        expect(entryText(output, "__brarchive/entities.brarchive", "text.json")).toBe(
+            '{"text":"  keep \\"spaces\\" and\\nnewlines  ","n":-0.0}'
+        );
+    });
+
     it("warns instead of silently skipping a JSON entry it cannot minify", () => {
         const warnings: string[] = [];
         const output = optimizePackFiles(
