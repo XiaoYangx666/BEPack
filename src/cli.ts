@@ -7,6 +7,7 @@ import { commandInstall } from "./commands/install.js";
 import { commandManifest } from "./commands/manifest.js";
 import { commandBuild } from "./commands/build.js";
 import { commandCopy } from "./commands/copy.js";
+import { commandVerify } from "./commands/verify.js";
 import { commandPack } from "./commands/pack.js";
 import { commandDev } from "./commands/dev.js";
 import { commandConfig } from "./commands/config.js";
@@ -137,6 +138,9 @@ common(cli.command("copy", "Copy packs"))
         "Optimize the copied packs into __brarchive archives (--no-optimize to disable)"
     )
     .action((options: any) => run("copy", commandCopy, options));
+common(cli.command("verify", "Verify deployed packs against local source using SHA-256"))
+    .option("--target <target>", "Copy target")
+    .action((options: any) => run("verify", commandVerify, options));
 common(cli.command("pack", "Build and pack mcpack/mcaddon"))
     .option("--name <name>", "Output name")
     .option("--optimize", "Bundle loose files into __brarchive archives (--no-optimize to disable)")
