@@ -23,7 +23,7 @@ export async function commandVerify(options: any) {
 
     if (!result.ok) {
         process.exitCode = 1;
-        logger.warn("verify", `deployed packs differ from local source (target: ${result.targetName})`);
+        logger.warn(`deployed packs differ from local source (target: ${result.targetName})`);
     }
-    return { ok: result.ok, command: "verify", ...result };
+    return { command: "verify", ...result };
 }
